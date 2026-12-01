@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}行程{% endblock %}
+
+{% block head %}
+  <script>
+    window.__ITINERARY_ID__ = "{{ itinerary_id }}";
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script defer src="{{ url_for('static', filename='itinerary.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+  <div id="itinerary-root" class="flex flex-1 flex-col gap-6">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <a
+          id="back-link"
+          href="/"
+          class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          data-export-hide
+        >
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card shadow-sm">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </span>
+          <span id="back-label">返回方案</span>
+        </a>
+        <h1 id="route-title" class="mt-4 font-heading text-2xl font-semibold tracking-tight sm:text-3xl">加载中…</h1>
+        <p id="route-subtitle" class="mt-1 text-sm text-muted-foreground">正在加载行程，请稍等</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2" data-export-hide>
+        <button id="export-pdf" class="btn btn-primary">
+          <span class="btn-label">导出 PDF</span>
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+        <button id="copy-link" class="btn btn-ghost">复制分享链接</button>
+      </div>
+    </div>
+
+    <section id="itinerary-summary" class="grid gap-4 lg:grid-cols-12 lg:items-start">
+      <div class="skeleton-card lg:col-span-7"></div>
+      <div class="skeleton-card lg:col-span-5"></div>
+    </section>
+
+    <section class="rounded-2xl border border-border bg-card p-6 shadow-soft">
+      <div class="flex items-center justify-between">
+        <h2 class="font-heading text-lg font-semibold tracking-tight">行程安排</h2>
+        <a
+          id="resources-link"
+          href="/resources"
+          class="text-xs font-semibold text-muted-foreground hover:text-foreground"
+          data-export-hide
+        >
+          查看资源
+        </a>
+      </div>
+      <div id="route-tabs" class="mt-4 flex flex-wrap gap-2" data-export-hide></div>
+      <p class="mt-2 text-xs text-muted-foreground" data-export-hide>
+        三种类型按「性价比」与体验深度取向区分：经济型花更少的钱买到更好的体验，均衡型两者兼顾，深度游弱化价格、追求文化深度。
+      </p>
+      <div id="itinerary-days" class="mt-4 grid gap-4">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
+  </div>
+{% endblock %}

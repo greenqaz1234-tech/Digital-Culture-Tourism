@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}管理看板{% endblock %}
+
+{% block content %}
+  <div class="flex flex-1 flex-col gap-8">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">管理看板</h1>
+        <p class="mt-2 text-sm text-muted-foreground">资源状态、审核队列与基础数据概览</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a class="btn btn-secondary" href="/admin/resources">资源管理</a>
+        <a class="btn btn-secondary" href="/admin/model">景点权重模型</a>
+        <a class="btn btn-primary" href="/admin/resources/new">新建资源</a>
+      </div>
+    </header>
+
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div class="text-xs font-semibold text-muted-foreground">方案（有效期内）</div>
+        <div class="mt-2 font-heading text-3xl font-semibold tracking-tight">{{ metrics.plans_active }}</div>
+        <div class="mt-2 text-xs text-muted-foreground">基于 24 小时保存</div>
+      </div>
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div class="text-xs font-semibold text-muted-foreground">行程（有效期内）</div>
+        <div class="mt-2 font-heading text-3xl font-semibold tracking-tight">{{ metrics.itineraries_active }}</div>
+        <div class="mt-2 text-xs text-muted-foreground">与方案有效期保持一致</div>
+      </div>
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div class="text-xs font-semibold text-muted-foreground">资源总数</div>
+        <div class="mt-2 font-heading text-3xl font-semibold tracking-tight">{{ metrics.resources_total }}</div>
+        <div class="mt-2 text-xs text-muted-foreground">按状态统计</div>
+      </div>
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div class="text-xs font-semibold text-muted-foreground">待审核</div>
+        <div class="mt-2 font-heading text-3xl font-semibold tracking-tight">{{ metrics.resources_by_status.get('pending', 0) }}</div>
+        <div class="mt-2 text-xs text-muted-foreground">通过后对外展示</div>
+      </div>
+    </section>
+
+    <section class="grid gap-4 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-7 rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <div class="flex items-center justify-between">
+          <h2 class="font-heading text-lg font-semibold tracking-tight">审核队列</h2>
+          <a href="/admin/resources?status=pending" class="text-xs font-semibold text-muted-foreground hover:text-foreground">查看全部</a>
+        </div>
+
+        <div class="mt-4 grid gap-3">
+          {% for r in pending %}
+            <div class="rounded-xl border border-border bg-muted p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 text-xs font-semibold">
+                      {{ r.category }}
+                    </span>
+                    <span class="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 text-xs text-muted-foreground">
+                      {{ r.city }}
+                    </span>
+                  </div>
+                  <a href="/admin/resources/{{ r.resource_id }}/edit" class="mt-2 block font-heading text-sm font-semibold tracking-tight hover:underline">
+                    {{ r.title }}
+                  </a>
+                  <p class="mt-1 clamp-2 text-sm leading-6 text-muted-foreground">{{ r.summary }}</p>
+                </div>
+
+                <div class="flex shrink-0 flex-wrap gap-2">
+                  <form method="post" action="/admin/resources/{{ r.resource_id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <input type="hidden" name="status" value="published" />
+                    <input type="hidden" name="next" value="/admin" />
+                    <button class="btn btn-primary" type="submit">通过</button>
+                  </form>
+                  <form method="post" action="/admin/resources/{{ r.resource_id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <input type="hidden" name="status" value="rejected" />
+                    <input type="hidden" name="note" value="未通过" />
+                    <input type="hidden" name="next" value="/admin" />
+                    <button class="btn btn-secondary" type="submit">驳回</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+
+          {% if pending|length == 0 %}
+            <div class="rounded-xl border border-border bg-muted p-4 text-sm text-muted-foreground">当前没有待审核资源。</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <h2 class="font-heading text-lg font-semibold tracking-tight">城市分布</h2>
+        <div class="mt-4 grid gap-3">
+          {% for c in metrics.top_cities %}
+            <div class="flex items-center justify-between rounded-xl border border-border bg-muted px-4 py-3 text-sm">
+              <span class="font-semibold">{{ c.city }}</span>
+              <span class="text-muted-foreground">{{ c.count }}</span>
+            </div>
+          {% endfor %}
+          {% if metrics.top_cities|length == 0 %}
+            <div class="rounded-xl border border-border bg-muted p-4 text-sm text-muted-foreground">暂无数据。</div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-border bg-card p-6 shadow-soft">
+      <div class="flex items-center justify-between">
+        <h2 class="font-heading text-lg font-semibold tracking-tight">最近操作</h2>
+        <a href="/admin/resources" class="text-xs font-semibold text-muted-foreground hover:text-foreground">去资源管理</a>
+      </div>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[720px] text-left text-sm">
+          <thead class="text-xs text-muted-foreground">
+            <tr class="border-b border-border">
+              <th class="py-3 pr-4">时间戳</th>
+              <th class="py-3 pr-4">动作</th>
+              <th class="py-3 pr-4">资源</th>
+              <th class="py-3 pr-4">城市</th>
+              <th class="py-3 pr-4">状态</th>
+              <th class="py-3 pr-4">备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in audits %}
+              <tr class="border-b border-border">
+                <td class="py-3 pr-4 text-xs text-muted-foreground">{{ a.created_at_ts }}</td>
+                <td class="py-3 pr-4 font-semibold">{{ a.action }}</td>
+                <td class="py-3 pr-4">
+                  <a class="hover:underline" href="/admin/resources/{{ a.resource_id }}/edit">{{ a.resource_title or a.resource_id }}</a>
+                </td>
+                <td class="py-3 pr-4">{{ a.resource_city or "—" }}</td>
+                <td class="py-3 pr-4">{{ a.resource_status or "—" }}</td>
+                <td class="py-3 pr-4 text-muted-foreground">{{ a.note or "" }}</td>
+              </tr>
+            {% endfor %}
+            {% if audits|length == 0 %}
+              <tr class="border-b border-border">
+                <td class="py-4 pr-4 text-muted-foreground" colspan="6">暂无记录。</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+

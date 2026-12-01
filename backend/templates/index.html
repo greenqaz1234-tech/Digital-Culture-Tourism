@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}最优惠出行方案{% endblock %}
+
+{% block head %}
+  <script defer src="{{ url_for('static', filename='index.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+  <section class="grid flex-1 content-start gap-8 lg:grid-cols-12 lg:items-stretch lg:content-center">
+    <div class="lg:col-span-5">
+      <div class="flex h-full flex-col rounded-2xl border border-border bg-card/80 p-6 shadow-soft backdrop-blur">
+        <div>
+          <h1 class="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+            国内出行，自动给你最省钱方案
+          </h1>
+          <p class="mt-3 text-sm leading-6 text-muted-foreground">
+            只算交通 + 住宿，总价一键对比，帮你快速选出更优惠的组合方案。
+          </p>
+        </div>
+
+        <div class="mt-6 grid gap-3">
+          <div class="flex items-start gap-3 rounded-xl border border-border bg-muted p-4">
+            <span class="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 8v4l3 3" />
+                <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold">Top 4 结果一屏看懂</div>
+              <p class="mt-1 text-xs leading-5 text-muted-foreground">最省钱 / 更省时 / 更舒适 / 智能推荐 + 费用拆分 + 对比表</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 rounded-xl border border-border bg-muted p-4">
+            <span class="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 21s-8-4-8-11a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 7-8 11-8 11Z" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold">无需登录也能分享</div>
+              <p class="mt-1 text-xs leading-5 text-muted-foreground">生成分享链接，便于发给同伴一起对比与决策</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between gap-3">
+          <h3 class="font-heading text-sm font-semibold tracking-tight">热门预设</h3>
+          <span class="text-xs text-muted-foreground">一键填充</span>
+        </div>
+
+        <div id="preset-chips" class="mt-3 flex flex-wrap gap-2">
+          <button type="button" class="chip" data-sample='{"origin":"北京","destination":"青岛","stay_nights":2,"travelers":2,"transport_modes":["train","flight"],"budget_cap":2000,"max_price_per_night":350}'>北京 → 青岛</button>
+          <button type="button" class="chip" data-sample='{"origin":"上海","destination":"杭州","stay_nights":1,"travelers":1,"transport_modes":["train"],"budget_cap":1200,"max_price_per_night":380}'>上海 → 杭州</button>
+          <button type="button" class="chip" data-sample='{"origin":"广州","destination":"长沙","stay_nights":2,"travelers":2,"transport_modes":["train","flight"],"budget_cap":2200,"max_price_per_night":320}'>广州 → 长沙</button>
+          <button type="button" class="chip" data-sample='{"origin":"成都","destination":"重庆","stay_nights":1,"travelers":2,"transport_modes":["train"],"budget_cap":1200,"max_price_per_night":300}'>成都 → 重庆</button>
+        </div>
+
+        <div class="mt-6 rounded-xl border border-border bg-card/70 p-4">
+          <div class="text-xs font-semibold text-muted-foreground">数据说明</div>
+          <p class="mt-2 text-xs leading-5 text-muted-foreground">
+            价格可能随时间浮动，最终以平台为准；页面提供外链跳转，便于你自行核验与下单。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7">
+      <div class="relative h-full overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <div class="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/10 via-transparent to-ring/10"></div>
+        <div class="relative flex h-full flex-col">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="font-heading text-lg font-semibold tracking-tight">输入出行信息</h2>
+              <p class="mt-1 text-sm text-muted-foreground">生成四大方案：最省钱 / 更省时 / 更舒适 / 智能推荐</p>
+            </div>
+            <div class="hidden sm:block">
+              <span class="inline-flex items-center rounded-full border border-border bg-muted px-2 py-1 text-xs text-muted-foreground">
+                单程 + 住宿晚数
+              </span>
+            </div>
+          </div>
+
+          <form id="plan-form" class="mt-6 grid gap-4 sm:grid-cols-12">
+            <div class="sm:col-span-5">
+              <label class="label" for="origin">出发地</label>
+              <input id="origin" name="origin" class="input" placeholder="例如：北京" autocomplete="off" />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button id="swap" type="button" class="btn btn-ghost w-full" title="交换出发地与目的地">交换</button>
+            </div>
+            <div class="sm:col-span-5">
+              <label class="label" for="destination">目的地</label>
+              <input id="destination" name="destination" class="input" placeholder="例如：青岛" autocomplete="off" />
+            </div>
+
+            <div class="sm:col-span-5">
+              <label class="label" for="depart_date">出发日期</label>
+              <input id="depart_date" name="depart_date" type="date" class="input" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="label" for="stay_nights">住宿晚数</label>
+              <select id="stay_nights" name="stay_nights" class="input">
+                {% for n in range(1, 15) %}
+                  <option value="{{ n }}" {% if n == 2 %}selected{% endif %}>{{ n }} 晚</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="sm:col-span-4">
+              <label class="label" for="travelers">人数</label>
+              <input id="travelers" name="travelers" type="number" min="1" max="9" value="1" class="input" />
+            </div>
+
+            <div class="sm:col-span-6">
+              <label class="label" for="budget_cap">预算上限（可选，元）</label>
+              <input id="budget_cap" name="budget_cap" type="number" min="0" step="10" class="input" placeholder="例如：2000" />
+            </div>
+            <div class="sm:col-span-6">
+              <label class="label" for="max_price_per_night">每晚价格上限（可选，元）</label>
+              <input
+                id="max_price_per_night"
+                name="max_price_per_night"
+                type="number"
+                min="0"
+                step="10"
+                class="input"
+                placeholder="例如：350"
+              />
+            </div>
+
+            <div class="sm:col-span-12">
+              <label class="label">行程类型</label>
+              <div class="grid gap-2 sm:grid-cols-2">
+                <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-muted px-4 py-3 text-sm">
+                  <input type="radio" name="trip_type" value="one_way" class="radio" checked />
+                  单程
+                </label>
+                <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-muted px-4 py-3 text-sm">
+                  <input type="radio" name="trip_type" value="round_trip" class="radio" />
+                  往返
+                </label>
+              </div>
+            </div>
+
+            <div class="sm:col-span-12">
+              <label class="label">兴趣偏好（用于个性化推荐，可多选）</label>
+              <div class="flex flex-wrap gap-2">
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="interests" value="非遗" class="checkbox" />非遗文化</label>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="interests" value="美食" class="checkbox" />美食</label>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="interests" value="自然" class="checkbox" />自然风光</label>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="interests" value="历史" class="checkbox" />历史古迹</label>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="interests" value="亲子" class="checkbox" />亲子</label>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="interests" value="夜游" class="checkbox" />夜游夜景</label>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="interests" value="艺术" class="checkbox" />艺术</label>
+                <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="interests" value="手作" class="checkbox" />手作体验</label>
+              </div>
+            </div>
+
+            <div class="sm:col-span-12">
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted px-4 py-3">
+                <div class="flex flex-wrap items-center gap-4">
+                  <label class="inline-flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="transport_modes" value="train" class="checkbox" checked />
+                    高铁/动车
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="transport_modes" value="flight" class="checkbox" checked />
+                    航班
+                  </label>
+                </div>
+                <p class="text-xs text-muted-foreground">以平台最终价格为准</p>
+              </div>
+            </div>
+
+            <div class="sm:col-span-12 mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div id="form-error" class="hidden rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground"></div>
+              <button id="submit-btn" type="submit" class="btn btn-primary sm:ml-auto">
+                <span class="btn-label">生成最省钱方案</span>
+                <span class="btn-spinner hidden" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <div class="flex items-center justify-between">
+      <h2 class="font-heading text-lg font-semibold tracking-tight">特色非遗资源</h2>
+      <a href="/resources" class="text-xs font-semibold text-muted-foreground hover:text-foreground">查看全部</a>
+    </div>
+    <p class="mt-1 text-sm text-muted-foreground">精选非物质文化遗产，带你体验地道文化。</p>
+    <div id="heritage-showcase" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </section>
+{% endblock %}

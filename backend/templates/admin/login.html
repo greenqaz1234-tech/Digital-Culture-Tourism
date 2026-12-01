@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}管理登录{% endblock %}
+
+{% block content %}
+  <div class="flex flex-1 flex-col items-center justify-center">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-card/80 p-6 shadow-soft backdrop-blur">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 17v-3" />
+            <path d="M10 14h4" />
+            <path d="M7 11V8a5 5 0 0 1 10 0v3" />
+            <path d="M6 11h12v10H6z" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="font-heading text-xl font-semibold tracking-tight">管理登录</h1>
+          <p class="mt-1 text-sm text-muted-foreground">管理员与普通用户共用同一登录页</p>
+        </div>
+      </div>
+
+      <div class="mt-6 rounded-xl border border-border bg-muted p-4 text-sm text-muted-foreground">
+        <p class="leading-6">请使用统一登录页登录管理员账号后进入看板。</p>
+      </div>
+
+      <div class="mt-6 flex items-center justify-between text-xs text-muted-foreground">
+        <a href="/login?next=/admin" class="font-semibold hover:text-foreground">去登录</a>
+        <a href="/" class="hover:text-foreground">返回首页</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

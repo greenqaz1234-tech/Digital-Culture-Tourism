@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}资源管理{% endblock %}
+
+{% block content %}
+  <div class="flex flex-1 flex-col gap-8">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">资源管理</h1>
+        <p class="mt-2 text-sm text-muted-foreground">支持新建、编辑、审核与上下架</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a class="btn btn-secondary" href="/admin">看板</a>
+        <a class="btn btn-primary" href="/admin/resources/new">新建资源</a>
+      </div>
+    </header>
+
+    <section class="rounded-2xl border border-border bg-card p-6 shadow-soft">
+      <form class="grid gap-3 sm:grid-cols-12" method="get" action="/admin/resources">
+        <div class="sm:col-span-3">
+          <label class="label" for="status">状态</label>
+          <select id="status" name="status" class="input">
+            <option value="" {% if not status %}selected{% endif %}>全部</option>
+            <option value="published" {% if status == 'published' %}selected{% endif %}>
+              已发布（{{ status_counts.get('published', 0) }}）
+            </option>
+            <option value="pending" {% if status == 'pending' %}selected{% endif %}>
+              待审核（{{ status_counts.get('pending', 0) }}）
+            </option>
+            <option value="draft" {% if status == 'draft' %}selected{% endif %}>草稿（{{ status_counts.get('draft', 0) }}）</option>
+            <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>
+              已驳回（{{ status_counts.get('rejected', 0) }}）
+            </option>
+            <option value="archived" {% if status == 'archived' %}selected{% endif %}>
+              已下架（{{ status_counts.get('archived', 0) }}）
+            </option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-3">
+          <label class="label" for="city">城市</label>
+          <input id="city" name="city" class="input" placeholder="例如：青岛" value="{{ city or '' }}" autocomplete="off" />
+        </div>
+
+        <div class="sm:col-span-4">
+          <label class="label" for="q">搜索</label>
+          <input id="q" name="q" class="input" placeholder="标题/摘要/ID" value="{{ q or '' }}" autocomplete="off" />
+        </div>
+
+        <div class="sm:col-span-2 flex items-end gap-2">
+          <button class="btn btn-primary w-full whitespace-nowrap" type="submit">筛选</button>
+          <a class="btn btn-ghost w-full" href="/admin/resources">清空</a>
+        </div>
+      </form>
+    </section>
+
+    <section class="rounded-2xl border border-border bg-card p-6 shadow-soft">
+      <div class="flex items-center justify-between">
+        <h2 class="font-heading text-lg font-semibold tracking-tight">资源列表</h2>
+        <div class="text-xs text-muted-foreground">共 {{ resources|length }} 条</div>
+      </div>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[980px] text-left text-sm">
+          <thead class="text-xs text-muted-foreground">
+            <tr class="border-b border-border">
+              <th class="py-3 pr-4">标题</th>
+              <th class="py-3 pr-4">城市</th>
+              <th class="py-3 pr-4">分类</th>
+              <th class="py-3 pr-4">状态</th>
+              <th class="py-3 pr-4">评分</th>
+              <th class="py-3 pr-4">参考价</th>
+              <th class="py-3 pr-4">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in resources %}
+              <tr class="border-b border-border">
+                <td class="py-4 pr-4">
+                  <div class="min-w-[240px]">
+                    <a class="font-semibold hover:underline" href="/admin/resources/{{ r.resource_id }}/edit">{{ r.title }}</a>
+                    <div class="mt-1 text-xs text-muted-foreground">{{ r.resource_id }}</div>
+                  </div>
+                </td>
+                <td class="py-4 pr-4">{{ r.city }}</td>
+                <td class="py-4 pr-4">{{ r.category }}</td>
+                <td class="py-4 pr-4">
+                  <span class="inline-flex items-center rounded-full border border-border bg-muted px-2 py-1 text-xs font-semibold">{{ r.status }}</span>
+                </td>
+                <td class="py-4 pr-4">{{ r.rating if r.rating is not none else "—" }}</td>
+                <td class="py-4 pr-4">{{ ("¥%s" % r.price_from) if r.price_from is not none else "—" }}</td>
+                <td class="py-4 pr-4">
+                  <div class="flex flex-wrap gap-2">
+                    <a class="btn btn-secondary" href="/admin/resources/{{ r.resource_id }}/edit">编辑</a>
+                    {% if r.status == 'pending' %}
+                      <form method="post" action="/admin/resources/{{ r.resource_id }}/status">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="status" value="published" />
+                        <input type="hidden" name="next" value="{{ request.full_path }}" />
+                        <button class="btn btn-primary" type="submit">通过</button>
+                      </form>
+                      <form method="post" action="/admin/resources/{{ r.resource_id }}/status">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="status" value="rejected" />
+                        <input type="hidden" name="note" value="未通过" />
+                        <input type="hidden" name="next" value="{{ request.full_path }}" />
+                        <button class="btn btn-ghost" type="submit">驳回</button>
+                      </form>
+                    {% elif r.status == 'published' %}
+                      <form method="post" action="/admin/resources/{{ r.resource_id }}/status">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="status" value="archived" />
+                        <input type="hidden" name="note" value="下架" />
+                        <input type="hidden" name="next" value="{{ request.full_path }}" />
+                        <button class="btn btn-ghost" type="submit">下架</button>
+                      </form>
+                    {% elif r.status == 'rejected' or r.status == 'archived' %}
+                      <form method="post" action="/admin/resources/{{ r.resource_id }}/status">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="status" value="pending" />
+                        <input type="hidden" name="note" value="重新提交" />
+                        <input type="hidden" name="next" value="{{ request.full_path }}" />
+                        <button class="btn btn-ghost" type="submit">重新提交</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+
+            {% if resources|length == 0 %}
+              <tr class="border-b border-border">
+                <td class="py-4 pr-4 text-sm text-muted-foreground" colspan="7">没有匹配的资源。</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endblock %}

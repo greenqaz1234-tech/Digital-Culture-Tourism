@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}我的{% endblock %}
+
+{% block content %}
+  <div class="flex flex-1 flex-col gap-8">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">我的</h1>
+        <p class="mt-2 text-sm text-muted-foreground">你好，{{ user.username }}。这里展示你近期生成的方案与行程。</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a class="btn btn-secondary" href="/">去生成方案</a>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button class="btn btn-ghost" type="submit">退出登录</button>
+        </form>
+      </div>
+    </header>
+
+    <section class="grid gap-6 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-6 rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <div class="flex items-center justify-between">
+          <h2 class="font-heading text-lg font-semibold tracking-tight">方案</h2>
+          <span class="text-xs text-muted-foreground">最近 24 小时</span>
+        </div>
+        <div class="mt-4 grid gap-3">
+          {% for p in plans %}
+            <a href="/plan/{{ p.plan_id }}" class="group rounded-xl border border-border bg-muted/40 p-4 transition hover:bg-muted">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-heading text-sm font-semibold tracking-tight">{{ p.route or (p.origin ~ ' → ' ~ p.destination) }}</div>
+                  <div class="mt-1 text-xs text-muted-foreground">
+                    {% if p.depart_date %}出发 {{ p.depart_date }} · {% endif %}住宿 {{ p.nights }} 晚 · 人数 {{ p.travelers }}
+                  </div>
+                </div>
+                <div class="shrink-0 text-right">
+                  <div class="text-xs text-muted-foreground">最省钱</div>
+                  <div class="mt-1 font-semibold">{% if p.total_price is not none %}¥{{ p.total_price }}{% else %}—{% endif %}</div>
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+          {% if plans|length == 0 %}
+            <div class="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">暂无记录。去首页生成一个方案吧。</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <div class="flex items-center justify-between">
+          <h2 class="font-heading text-lg font-semibold tracking-tight">行程</h2>
+          <span class="text-xs text-muted-foreground">最近 24 小时</span>
+        </div>
+        <div class="mt-4 grid gap-3">
+          {% for it in itineraries %}
+            <a href="/itinerary/{{ it.itinerary_id }}" class="group rounded-xl border border-border bg-muted/40 p-4 transition hover:bg-muted">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-heading text-sm font-semibold tracking-tight">{{ it.route or (it.origin ~ ' → ' ~ it.destination) }}</div>
+                  <div class="mt-1 text-xs text-muted-foreground">
+                    {% if it.depart_date %}出发 {{ it.depart_date }} · {% endif %}住宿 {{ it.nights }} 晚 · 人数 {{ it.travelers }}
+                  </div>
+                </div>
+                <div class="shrink-0 text-right">
+                  <div class="text-xs text-muted-foreground">{{ it.label or '方案' }}</div>
+                  <div class="mt-1 font-semibold">{% if it.total_price is not none %}¥{{ it.total_price }}{% else %}—{% endif %}</div>
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+          {% if itineraries|length == 0 %}
+            <div class="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">暂无记录。去方案结果页生成行程吧。</div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+

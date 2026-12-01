@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}登录{% endblock %}
+
+{% block content %}
+  {% set _next = next or '/me' %}
+  {% set is_admin_login = (_next[:6] == '/admin') %}
+  <div class="flex flex-1 flex-col items-center justify-center">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-card/80 p-6 shadow-soft backdrop-blur">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 11V8a5 5 0 0 1 10 0v3" />
+            <path d="M6 11h12v10H6z" />
+            <path d="M12 17v-3" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="font-heading text-xl font-semibold tracking-tight">{% if is_admin_login %}管理员登录{% else %}登录{% endif %}</h1>
+          <p class="mt-1 text-sm text-muted-foreground">
+            {% if is_admin_login %}
+              使用管理员账号登录后进入看板与资源管理。
+            {% else %}
+              登录后可在「我的」中查看近期生成记录
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      {% if is_admin_login %}
+        <div class="mt-6 rounded-xl border border-border bg-muted p-4 text-sm text-muted-foreground">
+          <div class="font-semibold text-foreground">默认管理员账号</div>
+          <div class="mt-2 grid gap-1">
+            <div>用户名：<span class="font-mono text-foreground">admin</span></div>
+            <div>密码：<span class="font-mono text-foreground">admin123456</span></div>
+          </div>
+          <p class="mt-3 leading-6">
+            可通过环境变量 <span class="font-mono text-foreground">DEFAULT_ADMIN_USERNAME</span> /
+            <span class="font-mono text-foreground">DEFAULT_ADMIN_PASSWORD</span> 覆盖后重启服务生效。
+          </p>
+        </div>
+      {% endif %}
+
+      {% if error %}
+        <div class="mt-6 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">{{ error }}</div>
+      {% endif %}
+
+      <form class="mt-6 grid gap-4" method="post" action="/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="{{ _next }}" />
+
+        <div>
+          <label class="label" for="username">用户名</label>
+          <input id="username" name="username" class="input" autocomplete="username" placeholder="输入用户名" />
+        </div>
+
+        <div>
+          <label class="label" for="password">密码</label>
+          <input id="password" name="password" type="password" class="input" autocomplete="current-password" placeholder="输入密码" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">{% if is_admin_login %}进入管理{% else %}登录{% endif %}</button>
+      </form>
+
+      <div class="mt-6 flex items-center justify-between text-xs text-muted-foreground">
+        <a href="/" class="hover:text-foreground">返回首页</a>
+        {% if is_admin_login %}
+          <a href="/register" class="font-semibold hover:text-foreground">没有账号？去注册</a>
+        {% else %}
+          <a href="/register" class="font-semibold hover:text-foreground">没有账号？去注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

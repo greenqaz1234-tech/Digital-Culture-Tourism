@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}最优惠出行方案{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind = window.tailwind || {};
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              heading: ["Outfit", "ui-sans-serif", "system-ui"],
+              body: ["Work Sans", "ui-sans-serif", "system-ui"],
+            },
+            colors: {
+              border: "hsl(var(--border) / <alpha-value>)",
+              background: "hsl(var(--background) / <alpha-value>)",
+              foreground: "hsl(var(--foreground) / <alpha-value>)",
+              muted: {
+                DEFAULT: "hsl(var(--muted) / <alpha-value>)",
+                foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
+              },
+              card: {
+                DEFAULT: "hsl(var(--card) / <alpha-value>)",
+                foreground: "hsl(var(--card-foreground) / <alpha-value>)",
+              },
+              primary: {
+                DEFAULT: "hsl(var(--primary) / <alpha-value>)",
+                foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
+              },
+              ring: "hsl(var(--ring) / <alpha-value>)",
+            },
+            boxShadow: {
+              soft: "0 10px 30px rgba(2, 6, 23, 0.08)",
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+    <script defer src="{{ url_for('static', filename='ui.js') }}"></script>
+    {% block head %}{% endblock %}
+  </head>
+
+  <body class="min-h-screen min-h-svh bg-background text-foreground antialiased flex flex-col">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(to_right,rgba(2,6,23,0.16)_1px,transparent_1px),linear-gradient(to_bottom,rgba(2,6,23,0.16)_1px,transparent_1px)] [background-size:64px_64px]"></div>
+      <div class="absolute -top-24 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.25),transparent_60%)] blur-3xl"></div>
+      <div class="absolute -top-20 right-[-120px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.22),transparent_60%)] blur-3xl"></div>
+      <div class="absolute bottom-[-140px] left-[-120px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.18),transparent_60%)] blur-3xl"></div>
+    </div>
+
+    <header class="sticky top-0 z-20 border-b border-border/60 bg-background/70 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <a href="/" class="group inline-flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card shadow-sm">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 text-foreground" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12h18" />
+              <path d="M12 3v18" />
+            </svg>
+          </span>
+          <span class="font-heading text-sm font-semibold tracking-tight sm:text-base">最优惠出行方案</span>
+          <span class="hidden rounded-full border border-border bg-muted px-2 py-0.5 text-xs text-muted-foreground sm:inline">省钱优先</span>
+        </a>
+
+        <div class="flex flex-wrap items-center gap-2">
+          {% if user_authed %}
+            <a
+              class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+              href="/me"
+              title="查看我的记录"
+            >
+              我的
+            </a>
+            <form method="post" action="/logout">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button
+                type="submit"
+                class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+                title="退出登录"
+              >
+                退出
+              </button>
+            </form>
+          {% else %}
+            <a
+              class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+              href="/login"
+              title="登录"
+            >
+              登录
+            </a>
+            <a
+              class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+              href="/register"
+              title="注册"
+            >
+              注册
+            </a>
+          {% endif %}
+          <a
+            class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+            href="/resources"
+            title="查看目的地资源"
+          >
+            资源
+          </a>
+          {% if is_admin %}
+            <a
+              class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+              href="/admin"
+              title="管理看板"
+            >
+              看板
+            </a>
+            <a
+              class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+              href="/admin/resources"
+              title="资源管理"
+            >
+              资源管理
+            </a>
+            <a
+              class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+              href="/admin/resources/new"
+              title="新建资源"
+            >
+              新建
+            </a>
+            <a
+              class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+              href="/admin/model"
+              title="景点权重模型"
+            >
+              模型
+            </a>
+          {% endif %}
+          <a
+            class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm transition hover:bg-muted"
+            href="https://www.12306.cn/index/"
+            target="_blank"
+            rel="noreferrer"
+            title="外链：官方站点"
+          >
+            12306
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 17L17 7" />
+              <path d="M8 7h9v9" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 flex flex-col">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mt-auto border-t border-border/60 bg-background/70 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground sm:px-6">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p>提示：价格可能随时间浮动，以平台最终价格为准。</p>
+          <p class="text-xs">Flask · HTML · Tailwind</p>
+        </div>
+      </div>
+    </footer>
+
+
+  </body>
+</html>

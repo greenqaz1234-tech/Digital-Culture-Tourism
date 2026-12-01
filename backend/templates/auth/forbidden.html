@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ title or '无权限' }}{% endblock %}
+
+{% block content %}
+  <div class="flex flex-1 flex-col items-center justify-center">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-card/80 p-6 shadow-soft backdrop-blur">
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+            <path d="M10.3 3.6h3.4l8.3 14.4-1.7 3H3.7L2 18l8.3-14.4Z" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="font-heading text-xl font-semibold tracking-tight">{{ title or '无权限' }}</h1>
+          <p class="mt-2 text-sm leading-6 text-muted-foreground">{{ message or '当前账号无权访问该页面。' }}</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="/">返回首页</a>
+        <a class="btn btn-secondary" href="/me">我的</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'new' %}新建资源{% else %}编辑资源{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="flex flex-1 flex-col gap-8">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <a href="/admin/resources" class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card shadow-sm">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </span>
+          返回资源管理
+        </a>
+        <h1 class="mt-4 font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+          {% if mode == 'new' %}新建资源{% else %}编辑资源{% endif %}
+        </h1>
+        {% if resource %}
+          <p class="mt-1 text-sm text-muted-foreground">
+            <span class="font-semibold text-foreground">{{ resource.city }}</span> · {{ resource.category }} ·
+            <span class="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-semibold">{{ resource.status }}</span>
+          </p>
+        {% endif %}
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a class="btn btn-secondary" href="/admin">看板</a>
+        {% if resource %}
+          <a class="btn btn-ghost" href="/resource/{{ resource.resource_id }}" target="_blank" rel="noreferrer">查看前台</a>
+          {% if resource.status == 'pending' %}
+            <form method="post" action="/admin/resources/{{ resource.resource_id }}/status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="published" />
+              <button class="btn btn-primary" type="submit">通过</button>
+            </form>
+            <form method="post" action="/admin/resources/{{ resource.resource_id }}/status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="rejected" />
+              <input type="hidden" name="note" value="未通过" />
+              <button class="btn btn-secondary" type="submit">驳回</button>
+            </form>
+          {% elif resource.status == 'published' %}
+            <form method="post" action="/admin/resources/{{ resource.resource_id }}/status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="archived" />
+              <input type="hidden" name="note" value="下架" />
+              <button class="btn btn-secondary" type="submit">下架</button>
+            </form>
+          {% elif resource.status == 'rejected' or resource.status == 'archived' or resource.status == 'draft' %}
+            <form method="post" action="/admin/resources/{{ resource.resource_id }}/status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="pending" />
+              <input type="hidden" name="note" value="提交审核" />
+              <button class="btn btn-secondary" type="submit">提交审核</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </header>
+
+    {% if error %}
+      <div class="rounded-2xl border border-border bg-card p-4 text-sm text-foreground shadow-soft">{{ error }}</div>
+    {% endif %}
+
+    <section class="grid gap-4 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-7 rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <form method="post" action="{% if mode == 'new' %}/admin/resources/new{% else %}/admin/resources/{{ resource.resource_id }}/edit{% endif %}" class="grid gap-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          {% if mode == 'new' %}
+            <div>
+              <label class="label" for="resource_id">资源 ID（可选）</label>
+              <input id="resource_id" name="resource_id" class="input" value="{{ resource.resource_id if resource else '' }}" placeholder="例如：res_beijing_gugong" />
+              <p class="mt-2 text-xs text-muted-foreground">不填写将自动生成。</p>
+            </div>
+          {% else %}
+            <div class="rounded-xl border border-border bg-muted p-4 text-sm">
+              <div class="text-xs font-semibold text-muted-foreground">资源 ID</div>
+              <div class="mt-1 font-semibold">{{ resource.resource_id }}</div>
+            </div>
+          {% endif %}
+
+          <div class="grid gap-4 sm:grid-cols-12">
+            <div class="sm:col-span-4">
+              <label class="label" for="city">城市</label>
+              <input id="city" name="city" class="input" value="{{ resource.city if resource else '' }}" placeholder="例如：青岛" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="label" for="category">分类</label>
+              <input id="category" name="category" class="input" value="{{ resource.category if resource else '' }}" placeholder="例如：景点/博物馆/街区" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="label" for="rating">评分（0-5，可选）</label>
+              <input id="rating" name="rating" class="input" value="{{ resource.rating if resource and resource.rating is not none else '' }}" placeholder="例如：4.7" />
+            </div>
+          </div>
+
+          <div>
+            <label class="label" for="title">标题</label>
+            <input id="title" name="title" class="input" value="{{ resource.title if resource else '' }}" placeholder="例如：八大关" />
+          </div>
+
+          <div>
+            <label class="label" for="summary">简介</label>
+            <textarea id="summary" name="summary" class="input" rows="4" placeholder="一句话介绍，适合卡片展示">{{ resource.summary if resource else '' }}</textarea>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-12">
+            <div class="sm:col-span-6">
+              <label class="label" for="cover_url">封面图 URL（可选）</label>
+              <input id="cover_url" name="cover_url" class="input" value="{{ resource.cover_url if resource and resource.cover_url else '' }}" placeholder="https://..." />
+            </div>
+            <div class="sm:col-span-6">
+              <label class="label" for="booking_url">外链（可选）</label>
+              <input id="booking_url" name="booking_url" class="input" value="{{ resource.booking_url if resource and resource.booking_url else '' }}" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-12">
+            <div class="sm:col-span-6">
+              <label class="label" for="price_from">参考价格（可选）</label>
+              <input id="price_from" name="price_from" class="input" value="{{ resource.price_from if resource and resource.price_from is not none else '' }}" placeholder="例如：60" />
+            </div>
+            <div class="sm:col-span-6">
+              <label class="label" for="duration_minutes">建议时长（分钟，可选）</label>
+              <input
+                id="duration_minutes"
+                name="duration_minutes"
+                class="input"
+                value="{{ resource.duration_minutes if resource and resource.duration_minutes is not none else '' }}"
+                placeholder="例如：120"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-12">
+            <div class="sm:col-span-8">
+              <label class="label" for="tags">标签（逗号分隔）</label>
+              <input id="tags" name="tags" class="input" value="{{ resource.tags|join(',') if resource and resource.tags else '' }}" placeholder="非遗, 美食, 夜游" />
+              <p class="mt-2 text-xs text-muted-foreground">非遗类资源建议填写「非遗」标签，用于文化匹配与个性化推荐。</p>
+            </div>
+            <div class="sm:col-span-4">
+              <label class="label" for="heat">热度（0-100，可选）</label>
+              <input id="heat" name="heat" class="input" value="{{ resource.heat if resource and resource.heat is not none else '' }}" placeholder="例如：80" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button class="btn btn-primary" type="submit">{% if mode == 'new' %}创建{% else %}保存{% endif %}</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="lg:col-span-5 rounded-2xl border border-border bg-card p-6 shadow-soft">
+        <h2 class="font-heading text-lg font-semibold tracking-tight">操作记录</h2>
+        <div class="mt-4 grid gap-3">
+          {% if audits %}
+            {% for a in audits %}
+              <div class="rounded-xl border border-border bg-muted p-4">
+                <div class="flex items-center justify-between text-sm">
+                  <span class="font-semibold">{{ a.action }}</span>
+                  <span class="text-xs text-muted-foreground">{{ a.created_at_ts }}</span>
+                </div>
+                {% if a.note %}
+                  <p class="mt-2 text-sm text-muted-foreground">{{ a.note }}</p>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="rounded-xl border border-border bg-muted p-4 text-sm text-muted-foreground">暂无记录。</div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
